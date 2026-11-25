@@ -83098,6 +83098,7 @@
   {
     "name": "All I Know",
     "scoreSaberID": "630140",
+    "beatLeaderID": "41342xx31",
     "beatSaverID": "41342",
     "hash": "87B4B3522B71D73ADCCBB77D39E4C4D2AC5B9B9D",
     "difficulty": "3",
@@ -83105,8 +83106,9 @@
     "njs": 11.0,
     "nps": 2.0,
     "seconds": 181.0,
-    "songCategory": 33,
+    "songCategory": 37,
     "starScoreSaber": 4.159999847412109,
+    "complexityAccSaber": 5.9,
     "complexityAutoBalancer": 4.55
   },
   {
@@ -127722,6 +127724,7 @@
   {
     "name": "Deep Down",
     "scoreSaberID": "1414318",
+    "beatLeaderID": "51acdxx71",
     "beatSaverID": "51acd",
     "hash": "AF4A6D619BE05745ADD7A4446FA1527844CBAC5C",
     "difficulty": "7",
@@ -127729,8 +127732,9 @@
     "njs": 13.0,
     "nps": 3.138,
     "seconds": 161.905,
-    "songCategory": 1,
-    "starScoreSaber": 5.650000095367432
+    "songCategory": 9,
+    "starScoreSaber": 5.650000095367432,
+    "complexityAccSaber": 12.2
   },
   {
     "name": "⨍iиorzᾶ",
@@ -127743,7 +127747,7 @@
     "nps": 8.725,
     "seconds": 276.667,
     "songCategory": 1,
-    "starScoreSaber": 14.149999618530273
+    "starScoreSaber": 14.199999809265137
   },
   {
     "name": "Cold As Ice",
@@ -127758,7 +127762,7 @@
     "seconds": 183.0,
     "songCategory": 9,
     "starScoreSaber": 5.699999809265137,
-    "complexityAccSaber": 9.9
+    "complexityAccSaber": 9.7
   },
   {
     "name": "Ne Night & All Night",
@@ -128122,7 +128126,7 @@
     "nps": 8.836,
     "seconds": 229.05,
     "songCategory": 1,
-    "starScoreSaber": 14.25
+    "starScoreSaber": 14.199999809265137
   },
   {
     "name": "Ne Night & All Night",
@@ -128705,7 +128709,7 @@
     "nps": 5.709,
     "seconds": 165.357,
     "songCategory": 1,
-    "starScoreSaber": 12.130000114440918
+    "starScoreSaber": 11.9399995803833
   },
   {
     "name": "Sell a Friend",
@@ -128796,7 +128800,7 @@
     "nps": 8.969,
     "seconds": 300.0,
     "songCategory": 1,
-    "starScoreSaber": 12.819999694824219
+    "starScoreSaber": 12.699999809265137
   },
   {
     "name": "Down",
@@ -129186,7 +129190,7 @@
     "nps": 8.0,
     "seconds": 171.007,
     "songCategory": 1,
-    "starScoreSaber": 12.039999961853027
+    "starScoreSaber": 12.170000076293945
   },
   {
     "name": "Dawn of the Dragonstar",
@@ -129841,7 +129845,7 @@
     "nps": 2.659,
     "seconds": 190.563,
     "songCategory": 4,
-    "complexityAccSaber": 5.7
+    "complexityAccSaber": 6.0
   },
   {
     "name": "ONE OF ME",
@@ -129855,7 +129859,7 @@
     "nps": 0.85,
     "seconds": 145.833,
     "songCategory": 2,
-    "complexityAccSaber": 3.3
+    "complexityAccSaber": 3.4
   },
   {
     "name": "Wall",
@@ -129897,7 +129901,7 @@
     "nps": 2.563,
     "seconds": 132.261,
     "songCategory": 8,
-    "complexityAccSaber": 9.9
+    "complexityAccSaber": 9.8
   },
   {
     "name": "All I Did Was Dream of You",
@@ -129911,7 +129915,7 @@
     "nps": 2.345,
     "seconds": 214.518,
     "songCategory": 8,
-    "complexityAccSaber": 8.9
+    "complexityAccSaber": 9.0
   },
   {
     "name": "Dreaming",
@@ -129925,7 +129929,7 @@
     "nps": 2.103,
     "seconds": 209.748,
     "songCategory": 4,
-    "complexityAccSaber": 4.1
+    "complexityAccSaber": 4.9
   },
   {
     "name": "Lovesong",
@@ -129939,7 +129943,7 @@
     "nps": 1.147,
     "seconds": 226.699,
     "songCategory": 4,
-    "complexityAccSaber": 4.1
+    "complexityAccSaber": 5.0
   },
   {
     "name": "Lovesong",
@@ -129953,7 +129957,7 @@
     "nps": 1.557,
     "seconds": 226.699,
     "songCategory": 4,
-    "complexityAccSaber": 6.3
+    "complexityAccSaber": 6.2
   },
   {
     "name": "Tangerine Rays",
@@ -129967,7 +129971,7 @@
     "nps": 2.186,
     "seconds": 174.273,
     "songCategory": 8,
-    "complexityAccSaber": 12.2
+    "complexityAccSaber": 12.3
   },
   {
     "name": "Tangerine Rays",
@@ -129981,7 +129985,7 @@
     "nps": 1.291,
     "seconds": 174.273,
     "songCategory": 4,
-    "complexityAccSaber": 3.9
+    "complexityAccSaber": 4.7
   },
   {
     "name": "Macaroni Moon",
@@ -129995,7 +129999,7 @@
     "nps": 0.822,
     "seconds": 191.08,
     "songCategory": 2,
-    "complexityAccSaber": 4.6
+    "complexityAccSaber": 4.7
   },
   {
     "name": "leaving is easy",
@@ -130009,7 +130013,7 @@
     "nps": 2.043,
     "seconds": 165.913,
     "songCategory": 4,
-    "complexityAccSaber": 6.3
+    "complexityAccSaber": 6.6
   },
   {
     "name": "leaving is easy",
@@ -130023,7 +130027,7 @@
     "nps": 2.125,
     "seconds": 165.913,
     "songCategory": 8,
-    "complexityAccSaber": 8.8
+    "complexityAccSaber": 9.1
   },
   {
     "name": "leaving is easy",
@@ -130037,7 +130041,7 @@
     "nps": 0.851,
     "seconds": 165.913,
     "songCategory": 2,
-    "complexityAccSaber": 3.4
+    "complexityAccSaber": 3.5
   },
   {
     "name": "Affection Addiction",
@@ -130050,7 +130054,7 @@
     "nps": 6.692,
     "seconds": 216.375,
     "songCategory": 1,
-    "starScoreSaber": 6.340000152587891
+    "starScoreSaber": 6.650000095367432
   },
   {
     "name": "Cirno's Perfect Math Class",
@@ -130063,7 +130067,7 @@
     "nps": 3.141,
     "seconds": 120.343,
     "songCategory": 1,
-    "starScoreSaber": 4.079999923706055
+    "starScoreSaber": 5.230000019073486
   },
   {
     "name": "Cirno's Perfect Math Class",
@@ -130076,7 +130080,7 @@
     "nps": 7.902,
     "seconds": 120.343,
     "songCategory": 1,
-    "starScoreSaber": 10.220000267028809
+    "starScoreSaber": 11.109999656677246
   },
   {
     "name": "Affection Addiction",
@@ -130089,7 +130093,7 @@
     "nps": 2.893,
     "seconds": 216.375,
     "songCategory": 1,
-    "starScoreSaber": 4.329999923706055
+    "starScoreSaber": 4.820000171661377
   },
   {
     "name": "Achromatic City -Lost Palette-",
@@ -130102,7 +130106,7 @@
     "nps": 8.84,
     "seconds": 276.145,
     "songCategory": 1,
-    "starScoreSaber": 12.9399995803833
+    "starScoreSaber": 13.59000015258789
   },
   {
     "name": "Affection Addiction",
@@ -130115,7 +130119,7 @@
     "nps": 4.765,
     "seconds": 216.375,
     "songCategory": 1,
-    "starScoreSaber": 5.099999904632568
+    "starScoreSaber": 5.340000152587891
   },
   {
     "name": "Achromatic City -Lost Palette-",
@@ -130128,7 +130132,7 @@
     "nps": 6.786,
     "seconds": 276.145,
     "songCategory": 1,
-    "starScoreSaber": 10.0
+    "starScoreSaber": 10.229999542236328
   },
   {
     "name": "STAXX",
@@ -130154,7 +130158,7 @@
     "nps": 6.62,
     "seconds": 251.667,
     "songCategory": 1,
-    "starScoreSaber": 9.989999771118164
+    "starScoreSaber": 10.369999885559082
   },
   {
     "name": "Xaleid◆scopiX",
@@ -130167,7 +130171,7 @@
     "nps": 8.462,
     "seconds": 251.667,
     "songCategory": 1,
-    "starScoreSaber": 12.8100004196167
+    "starScoreSaber": 13.069999694824219
   },
   {
     "name": "Cirno's Perfect Math Class",
@@ -130180,7 +130184,7 @@
     "nps": 3.764,
     "seconds": 120.343,
     "songCategory": 1,
-    "starScoreSaber": 4.050000190734863
+    "starScoreSaber": 5.849999904632568
   },
   {
     "name": "Cirno's Perfect Math Class",
@@ -130193,7 +130197,7 @@
     "nps": 6.149,
     "seconds": 120.343,
     "songCategory": 1,
-    "starScoreSaber": 5.619999885559082
+    "starScoreSaber": 6.940000057220459
   },
   {
     "name": "STAXX",
@@ -130206,7 +130210,7 @@
     "nps": 4.487,
     "seconds": 200.591,
     "songCategory": 1,
-    "starScoreSaber": 7.96999979019165
+    "starScoreSaber": 8.220000267028809
   },
   {
     "name": "Cirno's Perfect Math Class",
@@ -130219,7 +130223,7 @@
     "nps": 7.121,
     "seconds": 120.343,
     "songCategory": 1,
-    "starScoreSaber": 9.119999885559082
+    "starScoreSaber": 9.130000114440918
   },
   {
     "name": "Garakuta Doll Play",
@@ -130348,5 +130352,814 @@
     "starAccBeatLeader": 3.138889789581299,
     "starPassBeatLeader": 0.02492573857307434,
     "starTechBeatLeader": 0.0463448166847229
+  },
+  {
+    "name": "Dounika nachaisou!",
+    "scoreSaberID": "2255054",
+    "beatSaverID": "51c25",
+    "hash": "D48BEA3B872680A418944FF9F830A27CD3084A47",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 17.5,
+    "nps": 6.695,
+    "seconds": 152.5,
+    "songCategory": 1,
+    "starScoreSaber": 8.020000457763672
+  },
+  {
+    "name": "Dounika nachaisou!",
+    "scoreSaberID": "2255053",
+    "beatSaverID": "51c25",
+    "hash": "D48BEA3B872680A418944FF9F830A27CD3084A47",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 15.0,
+    "nps": 4.721,
+    "seconds": 152.5,
+    "songCategory": 1,
+    "starScoreSaber": 5.570000171661377
+  },
+  {
+    "name": "Down with your Love",
+    "scoreSaberID": "2254957",
+    "beatSaverID": "51c2d",
+    "hash": "794F0D97B44A29704197E7BF528D13A04B0BE0CE",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 20.0,
+    "nps": 9.696,
+    "seconds": 109.114,
+    "songCategory": 1,
+    "starScoreSaber": 11.399999618530273
+  },
+  {
+    "name": "Insight",
+    "scoreSaberID": "2256144",
+    "beatSaverID": "4e1bf",
+    "hash": "CE71C604224C04302951662E1B303B8FD493FDE8",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 17.0,
+    "nps": 4.227,
+    "seconds": 209.143,
+    "songCategory": 1,
+    "starScoreSaber": 6.429999828338623
+  },
+  {
+    "name": "Strongholds",
+    "scoreSaberID": "2254947",
+    "beatSaverID": "501c4",
+    "hash": "E2718D6F753DE582E19E10D55ECF3564923AD9C2",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 17.0,
+    "nps": 5.666,
+    "seconds": 129.714,
+    "songCategory": 1,
+    "starScoreSaber": 7.349999904632568
+  },
+  {
+    "name": "Happppy song",
+    "scoreSaberID": "2255510",
+    "beatSaverID": "4ed28",
+    "hash": "780107DE43CE7E039E96BEEFF5208C5D7B49A373",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 18.5,
+    "nps": 6.657,
+    "seconds": 299.22,
+    "songCategory": 1,
+    "starScoreSaber": 10.90999984741211
+  },
+  {
+    "name": "B L A C K - R A Y",
+    "scoreSaberID": "2250150",
+    "beatSaverID": "4a07f",
+    "hash": "DE529D0EE93B94156ADD036022C2E53E4B3AC48B",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 18.0,
+    "nps": 4.425,
+    "seconds": 222.083,
+    "songCategory": 1,
+    "starScoreSaber": 6.480000019073486
+  },
+  {
+    "name": "Mystic Light Quest",
+    "scoreSaberID": "2256828",
+    "beatSaverID": "4f702",
+    "hash": "4F6FA5AA325A61A434A74951264F45183E987CAE",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 18.0,
+    "nps": 5.623,
+    "seconds": 203.977,
+    "songCategory": 1,
+    "starScoreSaber": 9.050000190734863
+  },
+  {
+    "name": "FOREVER",
+    "scoreSaberID": "2256055",
+    "beatLeaderID": "50250xxxxx31",
+    "beatSaverID": "50250",
+    "hash": "BD0CCE2A6AA4224CC789C2145F7C380E1C127FC4",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 15.0,
+    "nps": 2.607,
+    "seconds": 301.98,
+    "songCategory": 17,
+    "starScoreSaber": 4.159999847412109,
+    "starBeatLeader": 4.2488579750061035,
+    "starAccBeatLeader": 4.692997455596924,
+    "starPassBeatLeader": 1.3294086456298828,
+    "starTechBeatLeader": 2.071650505065918
+  },
+  {
+    "name": "Corrupted Paywall",
+    "scoreSaberID": "2256587",
+    "beatSaverID": "48070",
+    "hash": "3110000E0526077616D762B68425D62DFDE1F9EB",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 20.5,
+    "nps": 8.274,
+    "seconds": 154.947,
+    "songCategory": 1,
+    "starScoreSaber": 13.550000190734863
+  },
+  {
+    "name": "Corrupted Paywall",
+    "scoreSaberID": "2256586",
+    "beatSaverID": "48070",
+    "hash": "3110000E0526077616D762B68425D62DFDE1F9EB",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 20.0,
+    "nps": 9.416,
+    "seconds": 154.947,
+    "songCategory": 1,
+    "starScoreSaber": 13.09000015258789
+  },
+  {
+    "name": "Happppy song",
+    "scoreSaberID": "2255509",
+    "beatSaverID": "4ed28",
+    "hash": "780107DE43CE7E039E96BEEFF5208C5D7B49A373",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 16.0,
+    "nps": 4.976,
+    "seconds": 299.22,
+    "songCategory": 1,
+    "starScoreSaber": 7.400000095367432
+  },
+  {
+    "name": "Strongholds",
+    "scoreSaberID": "2254948",
+    "beatSaverID": "501c4",
+    "hash": "E2718D6F753DE582E19E10D55ECF3564923AD9C2",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 19.5,
+    "nps": 6.507,
+    "seconds": 129.714,
+    "songCategory": 1,
+    "starScoreSaber": 9.279999732971191
+  },
+  {
+    "name": "Corrupted Paywall",
+    "scoreSaberID": "2256584",
+    "beatSaverID": "48070",
+    "hash": "3110000E0526077616D762B68425D62DFDE1F9EB",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 18.0,
+    "nps": 6.041,
+    "seconds": 154.947,
+    "songCategory": 1,
+    "starScoreSaber": 9.670000076293945
+  },
+  {
+    "name": "SuddeИDeath",
+    "scoreSaberID": "1109334",
+    "beatSaverID": "512ef",
+    "hash": "004EAE9DB8D00BBD5817EC430DD54AB5D7F36ACA",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 20.0,
+    "nps": 10.623,
+    "seconds": 117.203,
+    "songCategory": 1,
+    "starScoreSaber": 12.680000305175781
+  },
+  {
+    "name": "Brain Power",
+    "scoreSaberID": "2259007",
+    "beatSaverID": "4ffb6",
+    "hash": "C355C7FFAEDB4CDFF91C77CAEA07ABDCA2662FCD",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 19.0,
+    "nps": 8.025,
+    "seconds": 228.783,
+    "songCategory": 1,
+    "starScoreSaber": 12.029999732971191
+  },
+  {
+    "name": "Kobayashi Maru (My Very Own)",
+    "scoreSaberID": "2258975",
+    "beatSaverID": "4dc1c",
+    "hash": "74FDAAD1A40D4EAEC0954F411F633DEF2ADBB555",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 18.0,
+    "nps": 6.866,
+    "seconds": 138.211,
+    "songCategory": 1,
+    "starScoreSaber": 8.460000038146973
+  },
+  {
+    "name": "Kobayashi Maru (My Very Own)",
+    "scoreSaberID": "2258973",
+    "beatSaverID": "4dc1c",
+    "hash": "74FDAAD1A40D4EAEC0954F411F633DEF2ADBB555",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 16.0,
+    "nps": 5.775,
+    "seconds": 69.092,
+    "songCategory": 1,
+    "starScoreSaber": 6.71999979019165
+  },
+  {
+    "name": "Mystic Light Quest",
+    "scoreSaberID": "2256826",
+    "beatSaverID": "4f702",
+    "hash": "4F6FA5AA325A61A434A74951264F45183E987CAE",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 13.0,
+    "nps": 2.985,
+    "seconds": 197.977,
+    "songCategory": 1,
+    "starScoreSaber": 4.03000020980835
+  },
+  {
+    "name": "Down with your Love",
+    "scoreSaberID": "2254954",
+    "beatSaverID": "51c2d",
+    "hash": "794F0D97B44A29704197E7BF528D13A04B0BE0CE",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 16.0,
+    "nps": 5.114,
+    "seconds": 109.102,
+    "songCategory": 1,
+    "starScoreSaber": 5.679999828338623
+  },
+  {
+    "name": "Kobayashi Maru (My Very Own)",
+    "scoreSaberID": "2258974",
+    "beatSaverID": "4dc1c",
+    "hash": "74FDAAD1A40D4EAEC0954F411F633DEF2ADBB555",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 17.5,
+    "nps": 8.214,
+    "seconds": 69.092,
+    "songCategory": 1,
+    "starScoreSaber": 9.020000457763672
+  },
+  {
+    "name": "Corrupted Paywall",
+    "scoreSaberID": "2256583",
+    "beatSaverID": "48070",
+    "hash": "3110000E0526077616D762B68425D62DFDE1F9EB",
+    "difficulty": "1",
+    "characteristic": "Standard",
+    "njs": 16.0,
+    "nps": 4.272,
+    "seconds": 154.947,
+    "songCategory": 1,
+    "starScoreSaber": 5.800000190734863
+  },
+  {
+    "name": "Down with your Love",
+    "scoreSaberID": "2254955",
+    "beatSaverID": "51c2d",
+    "hash": "794F0D97B44A29704197E7BF528D13A04B0BE0CE",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 18.0,
+    "nps": 6.709,
+    "seconds": 109.102,
+    "songCategory": 1,
+    "starScoreSaber": 6.599999904632568
+  },
+  {
+    "name": "Brain Power",
+    "scoreSaberID": "2259005",
+    "beatSaverID": "4ffb6",
+    "hash": "C355C7FFAEDB4CDFF91C77CAEA07ABDCA2662FCD",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 16.5,
+    "nps": 5.564,
+    "seconds": 228.783,
+    "songCategory": 1,
+    "starScoreSaber": 6.630000114440918
+  },
+  {
+    "name": "Ai Wa Binchotan Part II",
+    "scoreSaberID": "2254583",
+    "beatSaverID": "497cc",
+    "hash": "9480002E4D68C87B884159F2DC68D01CD7231BAA",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 16.0,
+    "nps": 4.222,
+    "seconds": 226.452,
+    "songCategory": 1,
+    "starScoreSaber": 6.800000190734863
+  },
+  {
+    "name": "Corrupted Paywall",
+    "scoreSaberID": "2256585",
+    "beatSaverID": "48070",
+    "hash": "3110000E0526077616D762B68425D62DFDE1F9EB",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 19.5,
+    "nps": 6.802,
+    "seconds": 154.947,
+    "songCategory": 1,
+    "starScoreSaber": 11.479999542236328
+  },
+  {
+    "name": "Strongholds",
+    "scoreSaberID": "2254944",
+    "beatSaverID": "501c4",
+    "hash": "E2718D6F753DE582E19E10D55ECF3564923AD9C2",
+    "difficulty": "1",
+    "characteristic": "Standard",
+    "njs": 13.0,
+    "nps": 2.783,
+    "seconds": 129.714,
+    "songCategory": 1,
+    "starScoreSaber": 4.590000152587891
+  },
+  {
+    "name": "Down with your Love",
+    "scoreSaberID": "2254953",
+    "beatSaverID": "51c2d",
+    "hash": "794F0D97B44A29704197E7BF528D13A04B0BE0CE",
+    "difficulty": "1",
+    "characteristic": "Standard",
+    "njs": 13.0,
+    "nps": 3.465,
+    "seconds": 109.091,
+    "songCategory": 1,
+    "starScoreSaber": 4.21999979019165
+  },
+  {
+    "name": "Mystic Light Quest",
+    "scoreSaberID": "2256827",
+    "beatSaverID": "4f702",
+    "hash": "4F6FA5AA325A61A434A74951264F45183E987CAE",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 16.0,
+    "nps": 4.329,
+    "seconds": 203.977,
+    "songCategory": 1,
+    "starScoreSaber": 5.409999847412109
+  },
+  {
+    "name": "Down with your Love",
+    "scoreSaberID": "2254956",
+    "beatSaverID": "51c2d",
+    "hash": "794F0D97B44A29704197E7BF528D13A04B0BE0CE",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 19.0,
+    "nps": 8.468,
+    "seconds": 109.114,
+    "songCategory": 1,
+    "starScoreSaber": 8.369999885559082
+  },
+  {
+    "name": "B L A C K - R A Y",
+    "scoreSaberID": "2250151",
+    "beatSaverID": "4a07f",
+    "hash": "DE529D0EE93B94156ADD036022C2E53E4B3AC48B",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 20.0,
+    "nps": 7.012,
+    "seconds": 222.083,
+    "songCategory": 1,
+    "starScoreSaber": 11.460000038146973
+  },
+  {
+    "name": "SuddeИDeath",
+    "scoreSaberID": "1109331",
+    "beatSaverID": "512ef",
+    "hash": "004EAE9DB8D00BBD5817EC430DD54AB5D7F36ACA",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 14.0,
+    "nps": 4.044,
+    "seconds": 117.203,
+    "songCategory": 1,
+    "starScoreSaber": 6.159999847412109
+  },
+  {
+    "name": "Kobayashi Maru (My Very Own)",
+    "scoreSaberID": "2258971",
+    "beatSaverID": "4dc1c",
+    "hash": "74FDAAD1A40D4EAEC0954F411F633DEF2ADBB555",
+    "difficulty": "1",
+    "characteristic": "Standard",
+    "njs": 12.0,
+    "nps": 2.475,
+    "seconds": 69.092,
+    "songCategory": 1,
+    "starScoreSaber": 4.190000057220459
+  },
+  {
+    "name": "Strongholds",
+    "scoreSaberID": "2254946",
+    "beatSaverID": "501c4",
+    "hash": "E2718D6F753DE582E19E10D55ECF3564923AD9C2",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 16.0,
+    "nps": 4.726,
+    "seconds": 129.714,
+    "songCategory": 1,
+    "starScoreSaber": 5.090000152587891
+  },
+  {
+    "name": "Brain Power",
+    "scoreSaberID": "2259004",
+    "beatSaverID": "4ffb6",
+    "hash": "C355C7FFAEDB4CDFF91C77CAEA07ABDCA2662FCD",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 14.5,
+    "nps": 3.598,
+    "seconds": 228.441,
+    "songCategory": 1,
+    "starScoreSaber": 4.710000038146973
+  },
+  {
+    "name": "Brain Power",
+    "scoreSaberID": "2259006",
+    "beatSaverID": "4ffb6",
+    "hash": "C355C7FFAEDB4CDFF91C77CAEA07ABDCA2662FCD",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 18.0,
+    "nps": 6.775,
+    "seconds": 228.783,
+    "songCategory": 1,
+    "starScoreSaber": 10.0600004196167
+  },
+  {
+    "name": "Insight",
+    "scoreSaberID": "2256145",
+    "beatSaverID": "4e1bf",
+    "hash": "CE71C604224C04302951662E1B303B8FD493FDE8",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 19.0,
+    "nps": 6.441,
+    "seconds": 209.143,
+    "songCategory": 1,
+    "starScoreSaber": 11.720000267028809
+  },
+  {
+    "name": "Ai Wa Binchotan Part II",
+    "scoreSaberID": "2254584",
+    "beatSaverID": "497cc",
+    "hash": "9480002E4D68C87B884159F2DC68D01CD7231BAA",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 19.0,
+    "nps": 7.697,
+    "seconds": 226.452,
+    "songCategory": 1,
+    "starScoreSaber": 11.649999618530273
+  },
+  {
+    "name": "SuddeИDeath",
+    "scoreSaberID": "1109333",
+    "beatSaverID": "512ef",
+    "hash": "004EAE9DB8D00BBD5817EC430DD54AB5D7F36ACA",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 18.0,
+    "nps": 9.164,
+    "seconds": 117.203,
+    "songCategory": 1,
+    "starScoreSaber": 10.640000343322754
+  },
+  {
+    "name": "Strongholds",
+    "scoreSaberID": "2254945",
+    "beatSaverID": "501c4",
+    "hash": "E2718D6F753DE582E19E10D55ECF3564923AD9C2",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 14.0,
+    "nps": 3.631,
+    "seconds": 129.714,
+    "songCategory": 1,
+    "starScoreSaber": 4.320000171661377
+  },
+  {
+    "name": "Kobayashi Maru (My Very Own)",
+    "scoreSaberID": "2258972",
+    "beatSaverID": "4dc1c",
+    "hash": "74FDAAD1A40D4EAEC0954F411F633DEF2ADBB555",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 13.5,
+    "nps": 3.951,
+    "seconds": 69.092,
+    "songCategory": 1,
+    "starScoreSaber": 4.369999885559082
+  },
+  {
+    "name": "SuddeИDeath",
+    "scoreSaberID": "1109332",
+    "beatSaverID": "512ef",
+    "hash": "004EAE9DB8D00BBD5817EC430DD54AB5D7F36ACA",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 16.0,
+    "nps": 6.399,
+    "seconds": 117.203,
+    "songCategory": 1,
+    "starScoreSaber": 7.199999809265137
+  },
+  {
+    "name": "ALiVE",
+    "beatLeaderID": "52d66xxx91",
+    "beatSaverID": "52d66",
+    "hash": "F122495EB2A46029584599B87E72F40D83598A9D",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 19.0,
+    "nps": 8.126,
+    "seconds": 197.647,
+    "songCategory": 16,
+    "starBeatLeader": 10.648330688476562,
+    "starAccBeatLeader": 11.93176555633545,
+    "starPassBeatLeader": 9.173104286193848,
+    "starTechBeatLeader": 7.850056171417236
+  },
+  {
+    "name": "ALiVE",
+    "beatLeaderID": "52d66xxx71",
+    "beatSaverID": "52d66",
+    "hash": "F122495EB2A46029584599B87E72F40D83598A9D",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 17.0,
+    "nps": 6.198,
+    "seconds": 197.647,
+    "songCategory": 16,
+    "starBeatLeader": 8.365821838378906,
+    "starAccBeatLeader": 9.490734100341797,
+    "starPassBeatLeader": 6.016691207885742,
+    "starTechBeatLeader": 6.780582427978516
+  },
+  {
+    "name": "ALiVE",
+    "beatLeaderID": "52d66xxx51",
+    "beatSaverID": "52d66",
+    "hash": "F122495EB2A46029584599B87E72F40D83598A9D",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 15.0,
+    "nps": 5.247,
+    "seconds": 197.647,
+    "songCategory": 16,
+    "starBeatLeader": 6.829864025115967,
+    "starAccBeatLeader": 7.540738582611084,
+    "starPassBeatLeader": 5.177699089050293,
+    "starTechBeatLeader": 5.256797790527344
+  },
+  {
+    "name": "DANCING ALONE",
+    "scoreSaberID": "668603",
+    "beatLeaderID": "49a1131",
+    "beatSaverID": "49a11",
+    "hash": "2447784198DF2DB539E40F868F92CBD30EE21AAA",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 14.0,
+    "nps": 3.137,
+    "seconds": 190.629,
+    "songCategory": 4,
+    "complexityAccSaber": 7.7
+  },
+  {
+    "name": "Sun Has Set",
+    "scoreSaberID": "2252246",
+    "beatLeaderID": "5506a51",
+    "beatSaverID": "5506a",
+    "hash": "3801E27E8B54C889651AF423DC61F06C18D11A67",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 13.0,
+    "nps": 3.057,
+    "seconds": 132.809,
+    "songCategory": 8,
+    "complexityAccSaber": 10.6
+  },
+  {
+    "name": "Chromatically",
+    "scoreSaberID": "686597",
+    "beatLeaderID": "4d85d51",
+    "beatSaverID": "4d85d",
+    "hash": "458036004C08A5886E22F44B7D939A682C3EAEE3",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 12.0,
+    "nps": 3.651,
+    "seconds": 187.875,
+    "songCategory": 4,
+    "complexityAccSaber": 7.4
+  },
+  {
+    "name": "Atlantis",
+    "scoreSaberID": "2254492",
+    "beatLeaderID": "54649xxx51",
+    "beatSaverID": "54649",
+    "hash": "468831108649C2054DF5C0BB518511E450280B31",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 14.0,
+    "nps": 1.93,
+    "seconds": 209.819,
+    "songCategory": 4,
+    "complexityAccSaber": 8.4
+  },
+  {
+    "name": "Twiggy",
+    "scoreSaberID": "2255232",
+    "beatLeaderID": "5560951",
+    "beatSaverID": "55609",
+    "hash": "4B573B19C7EF2AD3E3E9F0AD2529D5EAEEB852B4",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 13.0,
+    "nps": 2.925,
+    "seconds": 206.495,
+    "songCategory": 4,
+    "complexityAccSaber": 8.0
+  },
+  {
+    "name": "Lotus Eater",
+    "scoreSaberID": "664591",
+    "beatLeaderID": "48c8b31",
+    "beatSaverID": "48c8b",
+    "hash": "617DE625A43D4A93B8A36B10C139F1CADB9CEC82",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 13.0,
+    "nps": 2.577,
+    "seconds": 221.223,
+    "songCategory": 4,
+    "complexityAccSaber": 6.1
+  },
+  {
+    "name": "Osmosis",
+    "scoreSaberID": "1564687",
+    "beatLeaderID": "52c2411",
+    "beatSaverID": "52c24",
+    "hash": "781228A4150CD1FC1C216BB8DEDB6DAE30EDE414",
+    "difficulty": "1",
+    "characteristic": "Standard",
+    "njs": 12.0,
+    "nps": 1.63,
+    "seconds": 167.526,
+    "songCategory": 4,
+    "complexityAccSaber": 6.6
+  },
+  {
+    "name": "Osmosis",
+    "scoreSaberID": "1564688",
+    "beatLeaderID": "52c2431",
+    "beatSaverID": "52c24",
+    "hash": "781228A4150CD1FC1C216BB8DEDB6DAE30EDE414",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 14.0,
+    "nps": 2.412,
+    "seconds": 167.526,
+    "songCategory": 4,
+    "complexityAccSaber": 5.9
+  },
+  {
+    "name": "Sunglasses",
+    "scoreSaberID": "2254448",
+    "beatLeaderID": "54bfbxx71",
+    "beatSaverID": "54bfb",
+    "hash": "7A87FCC29E8BD19060E7B773C51F0F75A81226C5",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 14.0,
+    "nps": 3.035,
+    "seconds": 132.473,
+    "songCategory": 8,
+    "complexityAccSaber": 8.8
+  },
+  {
+    "name": "Blur",
+    "scoreSaberID": "574572",
+    "beatLeaderID": "363ec91",
+    "beatSaverID": "363ec",
+    "hash": "8F0291484CD2DC2673253CB0F0689166E89FA79D",
+    "difficulty": "9",
+    "characteristic": "Standard",
+    "njs": 14.0,
+    "nps": 3.177,
+    "seconds": 129.048,
+    "songCategory": 8,
+    "complexityAccSaber": 10.9
+  },
+  {
+    "name": "On My Knees",
+    "scoreSaberID": "2247609",
+    "beatLeaderID": "54441xxx71",
+    "beatSaverID": "54441",
+    "hash": "992B0F372AB94695580EF9A58C451DAD0310A0A9",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 12.0,
+    "nps": 2.025,
+    "seconds": 236.5,
+    "songCategory": 8,
+    "complexityAccSaber": 9.0
+  },
+  {
+    "name": "i think he's got a girl",
+    "scoreSaberID": "2253559",
+    "beatLeaderID": "5527a51",
+    "beatSaverID": "5527a",
+    "hash": "A89A377B486118D3680B4F4E2DF8718509AA5F95",
+    "difficulty": "5",
+    "characteristic": "Standard",
+    "njs": 13.0,
+    "nps": 2.325,
+    "seconds": 203.418,
+    "songCategory": 8,
+    "complexityAccSaber": 11.4
+  },
+  {
+    "name": "Moving",
+    "scoreSaberID": "599579",
+    "beatLeaderID": "3adc671",
+    "beatSaverID": "3adc6",
+    "hash": "BCE7949BD6B9432782B543C77014FDDC756A6894",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 14.0,
+    "nps": 3.035,
+    "seconds": 141.373,
+    "songCategory": 8,
+    "complexityAccSaber": 10.6
+  },
+  {
+    "name": "Moonphase Waltz",
+    "scoreSaberID": "2243234",
+    "beatLeaderID": "536bcx71",
+    "beatSaverID": "536bc",
+    "hash": "D0DEBE5ACA6C86EED676C9B96D0507BC8CD07926",
+    "difficulty": "7",
+    "characteristic": "Standard",
+    "njs": 13.0,
+    "nps": 2.376,
+    "seconds": 154.914,
+    "songCategory": 4,
+    "complexityAccSaber": 5.7
+  },
+  {
+    "name": "Stargazing",
+    "scoreSaberID": "633581",
+    "beatLeaderID": "41d5331",
+    "beatSaverID": "41d53",
+    "hash": "E874455DA17D7383926ACE494F3A7C7FFA7FC98B",
+    "difficulty": "3",
+    "characteristic": "Standard",
+    "njs": 10.0,
+    "nps": 0.997,
+    "seconds": 164.516,
+    "songCategory": 2,
+    "complexityAccSaber": 3.2
   }
 ]
