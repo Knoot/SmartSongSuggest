@@ -36,7 +36,7 @@ namespace SmartSongSuggest.Managers
     {
         internal static bool coreDetected = false;
         internal static bool coreVersionValidated = false;
-        internal static SongSuggest toolBox;
+        internal static volatile SongSuggest toolBox;
         internal static volatile string InitializationStatus = "Initializing SmartSongSuggest";
         internal static volatile bool InitializationFailed;
         private static int initializationBusy;
@@ -99,6 +99,7 @@ namespace SmartSongSuggest.Managers
             readyForAssignment = false;
             Task.Run(() =>
             {
+                SongSuggest candidate = null;
                 try
                 {
                     if (toolBox != null)
@@ -134,26 +135,14 @@ namespace SmartSongSuggest.Managers
                     coreSettings.UserID = cfg.CachedPlayerID;
 
                     if (SettingsController.cfgInstance.LogEnabled)
-                    {
-                        Plugin.Log.Info("Logging Enabled. Direct Log Write");
-
                         coreSettings.Log = new SongSuggestLogTextWriter();
-                        toolBox = new SongSuggest(coreSettings);
-
-                        Plugin.Log.Info("Logging Enabled. Direct Log Write After Toolbox Create");
-                        toolBox.log?.WriteLine("Logging Enabled. Write Via ToolBox");
-                    }
-                    else
-                    {
-                        toolBox = new SongSuggest(coreSettings); //(fps, "-1", null);
-                    }
-                    readyForAssignment = true;
+                    candidate = new SongSuggest(coreSettings);
 
                     //Prepare Active Settings files for Suggest, and ensure a valid option is set active
                     //(mostly relevant on first load, but also if the current active Leaderboard has been set inactive, as well as
                     //ensure there is a default value set if all are set inactive). There should be a settingfile for each leaderboard regardless.
 
-                    toolBox.log?.WriteLine("LeaderBoard Creation Start");
+                    candidate.log?.WriteLine("LeaderBoard Creation Start");
 
                     cfg.DefaultLeaderboardNames = new List<string> { "Score Saber", "Acc Saber", "Beat Leader" };
                     cfg.SuggestSettings = JsonConvert.DeserializeObject<List<SongSuggestSettings>>(cfg.SuggestSettingsString);
@@ -163,8 +152,8 @@ namespace SmartSongSuggest.Managers
                         setting.PlaylistSettings = setting.PlaylistSettings ?? new PlaylistSettings();
                     }
 
-                    toolBox.log?.WriteLine($"Leaderboards Loaded: {cfg.SuggestSettings.Count}");
-                    toolBox.log?.WriteLine($"String Loaded: {cfg.SuggestSettingsString}");
+                    candidate.log?.WriteLine($"Leaderboards Loaded: {cfg.SuggestSettings.Count}");
+                    candidate.log?.WriteLine($"String Loaded: {cfg.SuggestSettingsString}");
 
                     //Ensure Default Leaderboards are present
                     foreach (var settingString in cfg.DefaultLeaderboardNames)
@@ -173,7 +162,7 @@ namespace SmartSongSuggest.Managers
                         //Create Missing Configs.
                         if (activeSetting == null)
                         {
-                            toolBox.log?.WriteLine($"Creating New Leaderboard : {settingString}");
+                            candidate.log?.WriteLine($"Creating New Leaderboard : {settingString}");
                             activeSetting = CreateSuggestSetting(settingString);
 
                             //Custom Configs for leaderboards
@@ -204,11 +193,11 @@ namespace SmartSongSuggest.Managers
                     cfg.SaveSuggestSettings();
 
                     //cfg.ActiveLeaderboard = CreateSuggestSetting("test");
-                    toolBox.log?.WriteLine($"Leaderboards After Create: {cfg.SuggestSettings.Count}");
-                    toolBox.log?.WriteLine($"String After Create: {cfg.SuggestSettingsString}");
+                    candidate.log?.WriteLine($"Leaderboards After Create: {cfg.SuggestSettings.Count}");
+                    candidate.log?.WriteLine($"String After Create: {cfg.SuggestSettingsString}");
 
-                    toolBox.log?.WriteLine($"TestLoadValue Days: {cfg.ActiveLeaderboard.IgnorePlayedDays}");
-                    toolBox.log?.WriteLine($"TestLoadValue Strength: {cfg.ActiveLeaderboard.FilterSettings.modifierStyle}");
+                    candidate.log?.WriteLine($"TestLoadValue Days: {cfg.ActiveLeaderboard.IgnorePlayedDays}");
+                    candidate.log?.WriteLine($"TestLoadValue Strength: {cfg.ActiveLeaderboard.FilterSettings.modifierStyle}");
                     //Add active default leaderboard to selection
                     cfg.LeaderboardOptions.Clear();
                     if (cfg.LoadScoreSaberLeaderboard) cfg.LeaderboardOptions.Add("Score Saber");
@@ -226,10 +215,12 @@ namespace SmartSongSuggest.Managers
                     if (cfg.SuggestSettings.Where(c => c.SuggestionName == cfg.LeaderboardSelection).FirstOrDefault() == null) cfg.LeaderboardSelection = (string)cfg.LeaderboardOptions.First();
 
                     cfg.ActiveLeaderboard = cfg.SuggestSettings.Where(c => c.SuggestionName == cfg.LeaderboardSelection).FirstOrDefault();
+                    toolBox = candidate;
+                    readyForAssignment = true;
                 }
                 catch (Exception e)
                 {
-                    if (toolBox != null && ReferenceEquals(SongSuggest.MainInstance, toolBox)) SongSuggest.MainInstance = null;
+                    if (candidate != null && ReferenceEquals(SongSuggest.MainInstance, candidate)) SongSuggest.MainInstance = null;
                     toolBox = null;
                     readyForAssignment = false;
                     InitializationStatus = "Initialization failed: " + e.Message;
@@ -399,6 +390,9 @@ namespace SmartSongSuggest.Managers
 
         public static void Oldest100ActivePlayer()
         {
+            var core = toolBox;
+            if (core == null) return;
+
             Task.Run(() =>
             {
                 try
@@ -407,14 +401,11 @@ namespace SmartSongSuggest.Managers
 
                     IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() => UpdateProgessNew());
 
-                    while (SongSuggestManager.toolBox == null)
-                        Thread.Sleep(500);
-
                     var ui = SettingsController.cfgInstance;
 
                     OldAndNewSettings settings = GetOldAndNewSettings(ui);
 
-                    toolBox.GenerateOldestSongs(settings);
+                    core.GenerateOldestSongs(settings);
 
                     //Task.Delay(200);
 
