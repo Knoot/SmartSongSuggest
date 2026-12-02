@@ -41,7 +41,7 @@ namespace SmartSongSuggest.Managers
         internal static volatile bool InitializationFailed;
         private static int initializationBusy;
         public static bool needsAssignment = false;
-        public static bool readyForAssignment = false;
+        public static volatile bool readyForAssignment = false;
         internal static IPlaylist lastPlaylist;
 
         //Method for sending progress info to the UI on the main thread

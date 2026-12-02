@@ -11,12 +11,14 @@ namespace SmartSongSuggest.Patches
     [HarmonyPatch(typeof(StandardLevelDetailViewController), "DidActivate")]
     static class LevelDetailPatch
     {
-        static void Prefix(StandardLevelDetailViewController __instance, bool firstActivation)
+        private static readonly WaitForEndOfFrame EndOfFrame = new WaitForEndOfFrame();
+
+        static void Postfix(StandardLevelDetailViewController __instance, bool firstActivation)
         {
             //Informs the SongSuggestManager a new assignment is needed.
             if (firstActivation)
             {
-                if (SettingsController.cfgInstance.LogEnabled) Console.WriteLine("Prefix: First Activation");
+                if (SettingsController.cfgInstance.LogEnabled) Console.WriteLine("Level detail: First Activation");
                 SongSuggestManager.needsAssignment = true;
             }
 
@@ -24,21 +26,31 @@ namespace SmartSongSuggest.Patches
             if (SongSuggestManager.needsAssignment)
             {
                 SongSuggestManager.needsAssignment = false;
-                SharedCoroutineStarter.instance.StartCoroutine(InitDelayed(__instance.transform));
+                SharedCoroutineStarter.instance.StartCoroutine(InitDelayed(__instance));
                 SettingsController.cfgInstance.CachedPlayerID = BS_Utils.Gameplay.GetUserInfo.GetUserID();
             }
         }
 
-        static IEnumerator InitDelayed(Transform t)
+        static IEnumerator InitDelayed(StandardLevelDetailViewController owner)
         {
-            while (!SongSuggestManager.readyForAssignment)
-                yield return new WaitForEndOfFrame();
+            while (owner && owner.isActiveAndEnabled && !SongSuggestManager.InitializationFailed)
+            {
+                if (SongSuggestManager.readyForAssignment)
+                    break;
+                yield return EndOfFrame;
+            }
+
+            if (!owner || !owner.isActiveAndEnabled || SongSuggestManager.InitializationFailed)
+            {
+                SongSuggestManager.needsAssignment = true;
+                yield break;
+            }
 
             try
             {
-                LevelDetailViewController.AttachTo(t.Find("LevelDetail"));
+                LevelDetailViewController.AttachTo(owner.transform.Find("LevelDetail"));
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 SongSuggestManager.needsAssignment = true;
             }

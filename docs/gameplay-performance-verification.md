@@ -46,7 +46,8 @@ verify both installed DLL hashes before recording the baseline.
 - **SSS-PERF-03: deferred by measurement.** Capture live heap and frame times
   before and after generation. Neither total allocations nor working set alone
   identifies unnecessary retention or proves a gameplay regression.
-- **SSS-PERF-04: static defect confirmed.** `LevelDetailPatch` polls readiness
-  with a new `WaitForEndOfFrame` per iteration and no exit on initialization
-  failure. Review owner lifetime and retry behavior before changing the wait.
-  Its effect on frame time has not been measured.
+- **SSS-PERF-04: confirmed/fixed for level detail.** The wait now stops when
+  initialization fails or the view is no longer active, and reuses the yield
+  instruction. The next view activation can retry attachment. Release build
+  passed; failure, retry and scene transitions still need an in-game smoke test.
+  No frame-time improvement has been measured.
