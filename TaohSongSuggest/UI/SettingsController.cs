@@ -47,8 +47,6 @@ namespace SmartSongSuggest.UI
             set
             {
                 _suggestShow = value;
-                NotifyPropertyChanged(nameof(SuggestColor));
-                NotifyPropertyChanged(nameof(OldestColor));
                 NotifyPropertyChanged(nameof(ShowOldestSettings));
                 NotifyPropertyChanged(nameof(ShowSuggestSettings));
             }
@@ -57,9 +55,6 @@ namespace SmartSongSuggest.UI
         [UIValue("oldest-show")]
         public bool ShowOldestSettings => !_suggestShow;
 
-
-        [UIValue("color-suggest")]
-        public string SuggestColor => _suggestShow ? "#00ff00" : "white";
 
 
         string _errorHeader = "";
@@ -71,9 +66,6 @@ namespace SmartSongSuggest.UI
         public string ErrorDescription => _errorDescription;
 
 
-
-        [UIValue("color-oldest")]
-        public string OldestColor => _suggestShow ? "white" : "#00ff00";
 
         [UIAction("settingsOldest")]
         void so()
@@ -124,7 +116,10 @@ namespace SmartSongSuggest.UI
                 if (x == null)
                     return;
 
-                x.anchorMax = new Vector2(prog, 1);
+                x.anchorMin = Vector2.zero;
+                x.anchorMax = new Vector2(Mathf.Clamp01(prog), 1);
+                x.offsetMin = Vector2.zero;
+                x.offsetMax = Vector2.zero;
 
                 x.ForceUpdateRectTransforms();
             }
