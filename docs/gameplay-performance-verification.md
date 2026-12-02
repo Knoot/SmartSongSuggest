@@ -33,11 +33,12 @@ verify both installed DLL hashes before recording the baseline.
 
 ## Other checks from the first proposal
 
-- **Post-startup loads remain a priority.** The startup exception does not cover
-  downloads, refreshes or synchronization after Ready. Identify their entry
-  points and verify whether they can overlap an active map, including Pause and
-  Restart. Confirmed optional work that interferes with gameplay should be
-  deferred to the menu without blocking Unity or losing score writes.
+- **Post-startup network requests during gameplay are a defect.** Except for
+  one-time startup initialization, SmartSongSuggest must not send requests
+  while a map is active, including Pause and Restart. This does not depend on
+  measurable frame drops. Verify whether menu-triggered generation or sync can
+  keep sending requests after map entry. Defer optional network work to the
+  menu without blocking Unity or losing score writes.
 - **SSS-PERF-02: deferred by measurement.** The score completion path calls
   Core synchronously, and score writes and generators share
   `operationLock`. Verify that gameplay can actually be reached while a
