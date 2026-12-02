@@ -165,7 +165,10 @@
     <Compile Include="UI\TSSFlowCoordinator.cs" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="manifest.json" />
+    <EmbeddedResource Include="manifest.json" Condition="'$(ModManifestPath)' == ''" />
+    <EmbeddedResource Include="$(ModManifestPath)" Condition="'$(ModManifestPath)' != ''">
+      <LogicalName>SmartSongSuggest.manifest.json</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
