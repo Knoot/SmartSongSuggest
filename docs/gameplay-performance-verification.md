@@ -5,11 +5,14 @@ Scope: `SmartSongSuggest-gameplay-performance.md` only. Source baseline: UI
 
 ## SSS-PERF-01: startup
 
-**Deferred by measurement.** `SongSuggestManager.Init` constructs Core in
+**Accepted startup risk (non-critical).** `SongSuggestManager.Init` constructs Core in
 `Task.Run`. No gameplay gate was found on this startup path. Core checks and
 loads caches in its constructor, and the ten-second BeatLeader startup delay
 does not check whether a map is active. The work can overlap gameplay, but
 there is no evidence here of a Unity-thread wait or measurable frame impact.
+Successful initialization is a one-time startup operation. No change or
+dedicated measurement is required for this item unless a startup issue is reported.
+The verification steps below are retained for that case.
 
 The installed Core DLL in the BSManager 1.40.8 instance and the workspace
 Release DLL have different SHA-256 hashes. Do not attribute a trace from the
@@ -30,6 +33,11 @@ verify both installed DLL hashes before recording the baseline.
 
 ## Other checks from the first proposal
 
+- **Post-startup loads remain a priority.** The startup exception does not cover
+  downloads, refreshes or synchronization after Ready. Identify their entry
+  points and verify whether they can overlap an active map, including Pause and
+  Restart. Confirmed optional work that interferes with gameplay should be
+  deferred to the menu without blocking Unity or losing score writes.
 - **SSS-PERF-02: deferred by measurement.** The score completion path calls
   Core synchronously, and score writes and generators share
   `operationLock`. Verify that gameplay can actually be reached while a
