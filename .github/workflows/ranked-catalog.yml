@@ -1,4 +1,4 @@
-name: Verify ranked catalog
+name: Update ranked catalog
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +11,18 @@ on:
         description: Optional full Core commit SHA (defaults to the current master)
         required: false
         type: string
+      publish:
+        description: Publish a changed, verified catalog to master
+        type: boolean
+        default: false
+      reviewed_revision:
+        description: Optional candidate SHA-256 reviewed for new missing BeatSaver metadata
+        type: string
+        required: false
+
+concurrency:
+  group: ranked-catalog-master
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -19,6 +31,8 @@ jobs:
   verify:
     runs-on: windows-latest
     timeout-minutes: 30
+    outputs:
+      artifact: ${{ format('ranked-catalog-{0}-{1}', github.run_id, github.run_attempt) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,6 +81,16 @@ jobs:
           dotnet $tool catalog incremental broken rejected
           if (!$LASTEXITCODE -or (Test-Path rejected)) { throw 'Accepted damaged input' }
           exit 0
+      - name: Summarize export failure
+        if: failure()
+        run: |
+          "### Catalog verification failed" >> $env:GITHUB_STEP_SUMMARY
+          foreach ($path in 'candidate.work/failure.json','replay.work/failure.json','followup.work/failure.json') {
+            if (Test-Path $path) {
+              $failure = Get-Content -Raw $path | ConvertFrom-Json
+              "- $path — $($failure.reason)" >> $env:GITHUB_STEP_SUMMARY
+            }
+          }
       - name: Retain candidate and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +100,31 @@ jobs:
             core-commit.txt
             candidate/
             candidate.work/failure.json
+            replay.work/failure.json
             followup/report.json
             followup.work/failure.json
           if-no-files-found: warn
+
+  publish:
+    needs: verify
+    if: github.repository == 'Knoot/SmartSongSuggest' && github.ref == 'refs/heads/master' && (github.event_name == 'schedule' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+          sparse-checkout: |
+            .github/scripts
+            TaohSongSuggest/Configuration/InitialData/RankedCatalog
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.verify.outputs.artifact }}
+          path: ${{ runner.temp }}/ranked-catalog
+      - name: Publish catalog and verify client URLs
+        env:
+          REVIEWED_REVISION: ${{ inputs.reviewed_revision }}
+        run: python3 .github/scripts/publish_ranked_catalog.py "$RUNNER_TEMP/ranked-catalog/candidate"
