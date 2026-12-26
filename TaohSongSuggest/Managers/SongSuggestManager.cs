@@ -42,19 +42,48 @@ namespace SmartSongSuggest.Managers
         private static int initializationBusy;
         public static bool needsAssignment = false;
         public static volatile bool readyForAssignment = false;
-        internal static IPlaylist lastPlaylist;
+        private static IPlaylist lastPlaylist;
 
-        //Method for sending progress info to the UI on the main thread
-        static async void UpdateProgessNew()
+        private static int generationBusy;
+
+        private static async Task RunGeneration(Func<Task<string>> generate)
         {
-            while (toolBox.status.ToLowerInvariant() != "ready")
+            if (Interlocked.CompareExchange(ref generationBusy, 1, 0) != 0) return;
+            var view = TSSFlowCoordinator.settingsView;
+            string owner = null;
+            try
             {
-                TSSFlowCoordinator.settingsView.RefreshProgressBar(toolBox.songSuggest != null ? (float)toolBox.songSuggest.songSuggestCompletion : 0);
-                await Task.Delay(200);
+                owner = BS_Utils.Gameplay.GetUserInfo.GetUserID();
+                TSSFlowCoordinator.Instance.ToggleBackButton(false);
+                var task = generate();
+                while (!task.IsCompleted)
+                {
+                    view.RefreshProgressBar((float)toolBox.songSuggestCompletion);
+                    await Task.WhenAny(task, Task.Delay(200));
+                }
+                var message = await task;
+                if (!view || !view.isActiveAndEnabled) return;
+                view.RefreshProgressBar(1);
+                view.statusComponent.text = message ?? "Ready";
             }
+            catch (Exception ex)
+            {
+                LogGenerationFailure(ex);
+                if (!view || !view.isActiveAndEnabled) return;
+                view.RefreshProgressBar(0);
+                if (owner == null || owner == BS_Utils.Gameplay.GetUserInfo.GetUserID()) view.ShowError("Generation failed", ex.Message);
+            }
+            finally
+            {
+                Interlocked.Exchange(ref generationBusy, 0);
+                if (view && TSSFlowCoordinator.Instance) TSSFlowCoordinator.Instance.ToggleBackButton(true);
+            }
+        }
 
-            toolBox.status = "Ready";
-            TSSFlowCoordinator.settingsView.RefreshProgressBar(1);
+        internal static void LogGenerationFailure(Exception ex)
+        {
+            // The exception text can contain a player ID, URL, path or server response.
+            Plugin.Log.Error($"Generation failed ({ex.GetType().Name} in {ex.TargetSite?.Name}).");
         }
 
         public static void Init()
@@ -80,7 +109,7 @@ namespace SmartSongSuggest.Managers
                 Version reqCoreVersion = new Version(2, 5, 5);
                 coreVersionValidated = true;
                 if (SettingsController.cfgInstance.LogEnabled) Plugin.Log.Info($"Core Version: {SongSuggest.GetCoreVersion()}  Required: {reqCoreVersion}  Valid?: {SongSuggest.GetCoreVersion() >= reqCoreVersion}");
-                if (SongSuggest.GetCoreVersion() < reqCoreVersion) coreVersionValidated = false;
+                if (SongSuggest.GetCoreVersion() < reqCoreVersion || songSuggestType.GetMethod("RefreshScoreSaberHistory") == null) coreVersionValidated = false;
                 var UIVersion = Assembly.GetExecutingAssembly().GetName().Version;
                 if (SettingsController.cfgInstance.LogEnabled) Plugin.Log.Info($"UI Version: {UIVersion}  Required: {SongSuggest.MinimumUIVersion()}  Valid?: {UIVersion >= SongSuggest.MinimumUIVersion()}");
                 if (UIVersion < SongSuggest.MinimumUIVersion()) coreVersionValidated = false;
@@ -121,6 +150,7 @@ namespace SmartSongSuggest.Managers
                     CoreSettings coreSettings = new CoreSettings()
                     {
                         FilePathSettings = fps,
+                        RequireRankedCatalog = true,
                         UserID = cfg.CachedPlayerID,
                         UseScoreSaberLeaderboard = cfg.LoadScoreSaberLeaderboard,
                         UpdateScoreSaberLeaderboard = cfg.UpdateScoreSaberLeaderboard,
@@ -130,91 +160,14 @@ namespace SmartSongSuggest.Managers
                         UpdateBeatLeaderLeaderboard = cfg.UpdateBeatLeaderLeaderboard,
                         BeatLeaderStartupCheckDelay = TimeSpan.FromSeconds(Math.Max(0, 10 - startupTimer.Elapsed.TotalSeconds)),
                         StatusChanged = value => InitializationStatus = value,
+                        Warning = message => Plugin.Log.Warn(message),
                     };
-
-                    coreSettings.UserID = cfg.CachedPlayerID;
 
                     if (SettingsController.cfgInstance.LogEnabled)
                         coreSettings.Log = new SongSuggestLogTextWriter();
                     candidate = new SongSuggest(coreSettings);
 
-                    //Prepare Active Settings files for Suggest, and ensure a valid option is set active
-                    //(mostly relevant on first load, but also if the current active Leaderboard has been set inactive, as well as
-                    //ensure there is a default value set if all are set inactive). There should be a settingfile for each leaderboard regardless.
-
-                    candidate.log?.WriteLine("LeaderBoard Creation Start");
-
-                    cfg.DefaultLeaderboardNames = new List<string> { "Score Saber", "Acc Saber", "Beat Leader" };
-                    cfg.SuggestSettings = JsonConvert.DeserializeObject<List<SongSuggestSettings>>(cfg.SuggestSettingsString);
-                    foreach (var setting in cfg.SuggestSettings)
-                    {
-                        setting.FilterSettings = setting.FilterSettings ?? new FilterSettings();
-                        setting.PlaylistSettings = setting.PlaylistSettings ?? new PlaylistSettings();
-                    }
-
-                    candidate.log?.WriteLine($"Leaderboards Loaded: {cfg.SuggestSettings.Count}");
-                    candidate.log?.WriteLine($"String Loaded: {cfg.SuggestSettingsString}");
-
-                    //Ensure Default Leaderboards are present
-                    foreach (var settingString in cfg.DefaultLeaderboardNames)
-                    {
-                        var activeSetting = cfg.SuggestSettings.Where(c => c.SuggestionName == settingString).FirstOrDefault();
-                        //Create Missing Configs.
-                        if (activeSetting == null)
-                        {
-                            candidate.log?.WriteLine($"Creating New Leaderboard : {settingString}");
-                            activeSetting = CreateSuggestSetting(settingString);
-
-                            //Custom Configs for leaderboards
-                            switch (settingString)
-                            {
-                                case "Score Saber":
-                                    activeSetting.Leaderboard = LeaderboardType.ScoreSaber;
-                                    break;
-                                case "Acc Saber":
-                                    activeSetting.Leaderboard = LeaderboardType.AccSaber;
-                                    activeSetting.WorseAccCap = 0.9;
-                                    activeSetting.BetterAccCap = 1.1;
-                                    activeSetting.FilterSettings.modifierOverweight = 70;
-                                    activeSetting.OriginSongCount = 25;
-                                    activeSetting.ExtraSongs = 0;
-                                    break;
-                                case "Beat Leader":
-                                    activeSetting.Leaderboard = LeaderboardType.BeatLeader;
-                                    activeSetting.ExtraSongs = 35;
-                                    activeSetting.FilterSettings.modifierOverweight = 90;
-                                    break;
-                                default:
-                                    break;
-                            }
-                            cfg.SuggestSettings.Add(activeSetting);
-                        }
-                    }
-                    cfg.SaveSuggestSettings();
-
-                    //cfg.ActiveLeaderboard = CreateSuggestSetting("test");
-                    candidate.log?.WriteLine($"Leaderboards After Create: {cfg.SuggestSettings.Count}");
-                    candidate.log?.WriteLine($"String After Create: {cfg.SuggestSettingsString}");
-
-                    candidate.log?.WriteLine($"TestLoadValue Days: {cfg.ActiveLeaderboard.IgnorePlayedDays}");
-                    candidate.log?.WriteLine($"TestLoadValue Strength: {cfg.ActiveLeaderboard.FilterSettings.modifierStyle}");
-                    //Add active default leaderboard to selection
-                    cfg.LeaderboardOptions.Clear();
-                    if (cfg.LoadScoreSaberLeaderboard) cfg.LeaderboardOptions.Add("Score Saber");
-                    if (cfg.LoadAccSaberLeaderboard) cfg.LeaderboardOptions.Add("Acc Saber");
-                    if (cfg.LoadBeatLeaderLeaderboard) cfg.LeaderboardOptions.Add("Beat Leader");
-
-                    //Add remaining leaderboards
-                    var remainingOptions = cfg.SuggestSettings.Select(c => c.SuggestionName).Except(cfg.DefaultLeaderboardNames).ToList();
-                    cfg.LeaderboardOptions.AddRange(remainingOptions);
-
-                    //If no leaderboards is found we add scoresaber regardless
-                    if (cfg.LeaderboardOptions.Count == 0) cfg.LeaderboardOptions.Add("Score Saber");
-
-                    //Set active leaderboard, if the current set is null, or an illegal option has been set (disabled leaderboard in config outside game)
-                    if (cfg.SuggestSettings.Where(c => c.SuggestionName == cfg.LeaderboardSelection).FirstOrDefault() == null) cfg.LeaderboardSelection = (string)cfg.LeaderboardOptions.First();
-
-                    cfg.ActiveLeaderboard = cfg.SuggestSettings.Where(c => c.SuggestionName == cfg.LeaderboardSelection).FirstOrDefault();
+                    InitializeProfiles(cfg);
                     toolBox = candidate;
                     readyForAssignment = true;
                 }
@@ -231,58 +184,98 @@ namespace SmartSongSuggest.Managers
             });
         }
 
-        public static void SuggestSongs()
+        // Existing names remain the persistent profile keys, including custom ScoreSaber profiles.
+        internal static void InitializeProfiles(PluginConfig cfg)
         {
-            Task.Run(async () =>
+            cfg.DefaultLeaderboardNames = new List<string> { "Score Saber", "Acc Saber", "Beat Leader" };
+            cfg.SuggestSettings = JsonConvert.DeserializeObject<List<SongSuggestSettings>>(cfg.SuggestSettingsString) ?? new List<SongSuggestSettings>();
+            foreach (var setting in cfg.SuggestSettings)
             {
-                try
+                setting.FilterSettings = setting.FilterSettings ?? new FilterSettings();
+                setting.PlaylistSettings = setting.PlaylistSettings ?? new PlaylistSettings();
+            }
+
+            //Ensure Default Leaderboards are present
+            foreach (var settingString in cfg.DefaultLeaderboardNames)
+            {
+                var activeSetting = cfg.SuggestSettings.Where(c => c.SuggestionName == settingString).FirstOrDefault();
+                //Create Missing Configs.
+                if (activeSetting == null)
                 {
-                    await IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew( () => TSSFlowCoordinator.Instance.ToggleBackButton(false));
+                    activeSetting = CreateSuggestSetting(settingString);
 
-                    SongSuggestManager.toolBox.status = "Starting Search";
-
-                    IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() => UpdateProgessNew());
-
-                    PluginConfig cfg = SettingsController.cfgInstance;
-
-                    SongSuggestSettings linkedSettings = GetSongSuggestSettingsOld(cfg);
-
-                    toolBox.GenerateSongSuggestions(linkedSettings);
-
-                    toolBox.songSuggest.songSuggestCompletion = 1;
-
-                    //Task.Delay(100);
-
-                    await IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() =>
+                    //Custom Configs for leaderboards
+                    switch (settingString)
                     {
+                        case "Score Saber":
+                            activeSetting.Leaderboard = LeaderboardType.ScoreSaber;
+                            activeSetting.IgnorePlayedDays = 0;
+                            break;
+                        case "Acc Saber":
+                            activeSetting.Leaderboard = LeaderboardType.AccSaber;
+                            activeSetting.WorseAccCap = 0.9;
+                            activeSetting.BetterAccCap = 1.1;
+                            activeSetting.FilterSettings.modifierOverweight = 70;
+                            activeSetting.OriginSongCount = 25;
+                            activeSetting.ExtraSongs = 0;
+                            break;
+                        case "Beat Leader":
+                            activeSetting.Leaderboard = LeaderboardType.BeatLeader;
+                            activeSetting.ExtraSongs = 35;
+                            activeSetting.FilterSettings.modifierOverweight = 90;
+                            break;
+                        default:
+                            break;
+                    }
+                    cfg.SuggestSettings.Add(activeSetting);
+                }
+            }
+            cfg.SaveSuggestSettings();
 
-                     //Low Link check is no longer needed, commenting out for now.     
-//                        if (toolBox.lowQualitySuggestions)
-//                        {
-//                            if (cfg.UseLikedSongs)
-//                            {
-//                                TSSFlowCoordinator.settingsView.ShowError("Not enough liked songs", @"You do currently not have enough liked songs for the program to find personalized maps, this will result in a less optimal playlist.");
-//                            }
-//                            else
-//                            {
-//                                TSSFlowCoordinator.settingsView.ShowError("A low amount of links was found when generating your suggestions.", @"Due to this the suggestions may be more random and less personalized.
-//This warning will disappear on song generation when you complete more suggested songs at a high enough accuracy. A simple way to greatly improve accuracy is ensuring you full swing as much as possible.
-//If this warning persists your Cached data may be broken, try using the 'CLEAR CACHE'.");
-//                            }
-//                        }
+            //Add active default leaderboard to selection
+            cfg.LeaderboardOptions.Clear();
+            if (cfg.LoadScoreSaberLeaderboard) cfg.LeaderboardOptions.Add("Score Saber");
+            if (cfg.LoadAccSaberLeaderboard) cfg.LeaderboardOptions.Add("Acc Saber");
+            if (cfg.LoadBeatLeaderLeaderboard) cfg.LeaderboardOptions.Add("Beat Leader");
 
-                        UpdatePlaylists("Song Suggest");
-                        TSSFlowCoordinator.Instance.ToggleBackButton(true);
-                    });
-                }
-                catch (Exception e)
-                {
-                    CallException(e);
-                }
-                finally
-                {
-                    await IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() => TSSFlowCoordinator.Instance.ToggleBackButton(true));
-                }
+            //Add remaining leaderboards
+            var remainingOptions = cfg.SuggestSettings.Select(c => c.SuggestionName).Except(cfg.DefaultLeaderboardNames).ToList();
+            cfg.LeaderboardOptions.AddRange(remainingOptions);
+
+            //If no leaderboards is found we add scoresaber regardless
+            if (cfg.LeaderboardOptions.Count == 0) cfg.LeaderboardOptions.Add("Score Saber");
+
+            //Set active leaderboard, if the current set is null, or an illegal option has been set (disabled leaderboard in config outside game)
+            if (!cfg.LeaderboardOptions.Contains(cfg.LeaderboardSelection)) cfg.LeaderboardSelection = (string)cfg.LeaderboardOptions.First();
+
+            cfg.ActiveLeaderboard = cfg.SuggestSettings.Where(c => c.SuggestionName == cfg.LeaderboardSelection).FirstOrDefault();
+        }
+
+        public static async void SuggestSongs(bool refresh = false)
+        {
+            await RunGeneration(async () =>
+            {
+                var cfg = SettingsController.cfgInstance;
+                var profile = cfg.ActiveLeaderboard;
+                lastPlaylist = null;
+                var request = GetSongSuggestSettingsOld(cfg);
+                request.RefreshScoreSaber = refresh;
+                await Task.Run(() => toolBox.GenerateSongSuggestions(request));
+                if (request.PlayerID != BS_Utils.Gameplay.GetUserInfo.GetUserID() ||
+                    cfg.ActiveLeaderboard != profile) return null;
+                var result = toolBox.songSuggest;
+                var summary = result.ResultSummary ?? toolBox.status;
+                return result.songSuggestIDs.Count > 0 ? UpdateGeneratedPlaylist("Song Suggest", summary) : summary;
+            });
+        }
+
+        public static async void RefreshHistory()
+        {
+            await RunGeneration(async () =>
+            {
+                var owner = BS_Utils.Gameplay.GetUserInfo.GetUserID();
+                await Task.Run(() => toolBox.RefreshScoreSaberHistory(owner));
+                return owner == BS_Utils.Gameplay.GetUserInfo.GetUserID() ? "ScoreSaber history updated" : null;
             });
         }
 
@@ -340,13 +333,6 @@ namespace SmartSongSuggest.Managers
         }
 
 
-        public static void CallException(Exception e)
-        {
-            Plugin.Log.Error(e);
-            TSSFlowCoordinator.Instance.ToggleBackButton(true);
-            TSSFlowCoordinator.settingsView.ShowError("Oops something went wrong...", $"Try again later. If issue persist try clearing cache. Error message: {e.Message}");
-        }
-
         public static OldAndNewSettings GetOldAndNewSettings(PluginConfig ui)
         {
             ui.CachedPlayerID = BS_Utils.Gameplay.GetUserInfo.GetUserID();
@@ -388,80 +374,110 @@ namespace SmartSongSuggest.Managers
             return settings;
         }
 
-        public static void Oldest100ActivePlayer()
+        public static async void Oldest100ActivePlayer()
         {
-            var core = toolBox;
-            if (core == null) return;
-
-            Task.Run(() =>
+            await RunGeneration(async () =>
             {
-                try
-                {
-                    IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() => TSSFlowCoordinator.Instance.ToggleBackButton(false));
-
-                    IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() => UpdateProgessNew());
-
-                    var ui = SettingsController.cfgInstance;
-
-                    OldAndNewSettings settings = GetOldAndNewSettings(ui);
-
-                    core.GenerateOldestSongs(settings);
-
-                    //Task.Delay(200);
-
-                    IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() =>
-                    {
-                        UpdatePlaylists("Old and New");
-                        TSSFlowCoordinator.Instance.ToggleBackButton(true);
-                    });
-                }
-                catch (Exception e)
-                {
-                    Plugin.Log.Error(e);
-
-                    IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() => TSSFlowCoordinator.Instance.ToggleBackButton(true));
-                }
+                var settings = GetOldAndNewSettings(SettingsController.cfgInstance);
+                lastPlaylist = null;
+                await Task.Run(() => toolBox.GenerateOldestSongs(settings));
+                if (settings.scoreSaberID != BS_Utils.Gameplay.GetUserInfo.GetUserID()) return null;
+                return toolBox.LastOperationError ?? UpdateGeneratedPlaylist("Old and New", toolBox.status);
             });
-
-
         }
 
-        internal static IPlaylist UpdatePlaylists(string playlist)
+        // The file has already been exported. Library and menu errors must not turn that into a generation failure.
+        internal static string UpdateGeneratedPlaylist(string name, string summary, bool openNow = false)
         {
-            BeatSaberPlaylistsLib.Types.IPlaylist pl;
-            bool foundPlaylist = PlaylistManager.DefaultManager.TryGetPlaylist(playlist, true, out pl);
-            if (!foundPlaylist)
+            string warning = string.IsNullOrEmpty(summary) || summary == "Ready"
+                ? "Playlist saved. Reopen Playlists." : summary + "\nReopen Playlists.";
+            try
             {
-                PlaylistManager.DefaultManager.RefreshPlaylists(true);
-                foundPlaylist = PlaylistManager.DefaultManager.TryGetPlaylist(playlist, true, out pl);
+                var manager = PlaylistManager.DefaultManager;
+                if (!manager.TryGetPlaylist(name, true, out var playlist))
+                {
+                    manager.RefreshPlaylists(true);
+                    manager.TryGetPlaylist(name, true, out playlist);
+                }
+
+                if (!UpdatePlaylists(playlist)) return warning;
+                if (openNow)
+                {
+                    var navigation = GameObject.FindObjectOfType<LevelFilteringNavigationController>();
+                    if (!navigation)
+                    {
+                        Plugin.Log.Warn("Playlist saved, level selection is not active.");
+                        return warning;
+                    }
+                    navigation.SelectAnnotatedBeatmapLevelCollection(playlist.PlaylistLevelPack);
+                }
+                else lastPlaylist = playlist;
+                return summary;
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.Warn($"Playlist saved, menu update failed ({ex.GetType().Name} in {ex.TargetSite?.Name}).");
+                return warning;
+            }
+        }
+
+        internal static bool UpdatePlaylists(IPlaylist playlist)
+        {
+            PlaylistManager manager;
+            try
+            {
+                manager = PlaylistManager.DefaultManager;
+                var owner = playlist == null ? null : manager.GetManagerForPlaylist(playlist);
+                if (owner == null)
+                {
+                    Plugin.Log.Warn("Saved playlist not found in the playlist library.");
+                    return false;
+                }
+                owner.MarkPlaylistChanged(playlist);
+                manager.RefreshPlaylists(true);
+                if (playlist.PlaylistLevelPack == null)
+                {
+                    Plugin.Log.Warn("Saved playlist has no level pack.");
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.Warn($"Playlist saved, library reload failed ({ex.GetType().Name} in {ex.TargetSite?.Name}).");
+                return false;
             }
 
-            if (foundPlaylist)
+            // PlaylistManager 1.8.0 reads selectedAnnotatedBeatmapLevelPack.packID unconditionally.
+            // Direct navigation can still select the reloaded playlist without a previous selection.
+            try
             {
-                toolBox.log?.WriteLine("Playlist Found, updating");
-                return UpdatePlaylists(pl);
+                var collections = Patches.Helper.annotatedBeatmapLevelCollections;
+                if (collections && collections.selectedAnnotatedBeatmapLevelPack != null)
+                    manager.RequestRefresh("SmartSongSuggest (Plugin)");
             }
-            return pl;
+            catch (Exception ex)
+            {
+                Plugin.Log.Warn($"Playlist UI refresh failed ({ex.GetType().Name} in {ex.TargetSite?.Name}). Playlist reloaded.");
+            }
+            return true;
         }
 
-        internal static IPlaylist UpdatePlaylists(IPlaylist playlist)
+        internal static void OpenPendingPlaylist()
         {
-            PlaylistManager playlistManager = PlaylistManager.DefaultManager.GetManagerForPlaylist(playlist);
-            if (playlistManager == null)
-                return null;
-
-            playlistManager.MarkPlaylistChanged(playlist);
-            
-            //refresh Main Playlist Manager instead of any that might on the playlist marked for update (sub folders).
-            PlaylistManager.DefaultManager.RefreshPlaylists(true);
-            PlaylistManager.DefaultManager.RequestRefresh("SmartSongSuggest (Plugin)");
-            lastPlaylist = playlist;
-            return playlist;
+            var playlist = lastPlaylist;
+            lastPlaylist = null;
+            if (playlist == null) return;
+            try { GoToPlaylist(playlist); }
+            catch (Exception ex)
+            {
+                Plugin.Log.Warn($"Playlist saved, navigation failed ({ex.GetType().Name} in {ex.TargetSite?.Name}).");
+            }
         }
 
-        internal static void GoToPlaylist(IPlaylist playlist)
+        private static void GoToPlaylist(IPlaylist playlist)
         {
-            GameObject.FindObjectOfType<SoloFreePlayFlowCoordinator>().Setup(GetStateForPlaylist(playlist));
+            var solo = GameObject.FindObjectOfType<SoloFreePlayFlowCoordinator>();
+            if (solo) solo.Setup(GetStateForPlaylist(playlist));
             
             if (GameObject.FindObjectOfType<MainFlowCoordinator>().YoungestChildFlowCoordinatorOrSelf() is LevelSelectionFlowCoordinator)
             {
@@ -474,8 +490,6 @@ namespace SmartSongSuggest.Managers
             MethodInfo dynMethod = mainMenu.GetType().GetMethod("HandleMenuButton",
                 BindingFlags.NonPublic | BindingFlags.Instance);
             dynMethod.Invoke(mainMenu, new object[] { MainMenuViewController.MenuButton.SoloFreePlay });
-
-            lastPlaylist = null;
         }
 
         public static LevelSelectionFlowCoordinator.State GetStateForPlaylist(IPlaylist beatmapLevelPack)

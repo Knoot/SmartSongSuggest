@@ -186,6 +186,21 @@ namespace SmartSongSuggest.UI
             this.parserParams.EmitEvent("open-accsaber");
         }
 
+        [UIAction("reset-filters")]
+        private void ResetFilters()
+        {
+            var profile = cfgInstance.ActiveLeaderboard;
+            var filters = profile.FilterSettings;
+            filters.minNjs = filters.maxNjs = filters.minNps = filters.maxNps = 0;
+            filters.minSeconds = filters.maxSeconds = 0;
+            filters.minBeatLeaderStars = filters.maxBeatLeaderStars = 0;
+            filters.minScoreSaberStars = filters.maxScoreSaberStars = 0;
+            filters.ignoreOneSaber = false;
+            if (cfgInstance.IsPpv3) profile.IgnorePlayedDays = 0;
+            cfgInstance.SaveSuggestSettings();
+            cfgInstance.SuggestSourceChanged();
+        }
+
         [UIAction("song-filters-click")]
         private void ShowSongFilters()
         {

@@ -58,6 +58,21 @@ namespace SmartSongSuggest.Configuration
             }
         }
 
+        [Ignore, UIValue("is-ppv3")]
+        public bool IsPpv3 => ActiveLeaderboard.Leaderboard == Actions.LeaderboardType.ScoreSaber;
+
+        [Ignore, UIValue("is-local-graph")]
+        public bool IsLocalGraph => !IsPpv3;
+
+        [Ignore, UIValue("seed-controls")]
+        public bool SeedControls => IsLocalGraph && UseSeedSongs;
+
+        [UIAction("refresh-ppv3")]
+        public void RefreshPpv3() => SongSuggestManager.SuggestSongs(true);
+
+        [UIAction("refresh-history")]
+        public void RefreshHistory() => SongSuggestManager.RefreshHistory();
+
         private string _leaderboardSelection = "";
         [UIValue("suggest-leaderboard-selection")]
         public virtual string LeaderboardSelection 
@@ -625,6 +640,7 @@ namespace SmartSongSuggest.Configuration
             {
                 _useSeedSongs = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UseSeedSongs)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SeedControls)));
             }
         }
 
@@ -918,6 +934,9 @@ namespace SmartSongSuggest.Configuration
 
         public virtual void SuggestSourceChanged()
         {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPpv3)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsLocalGraph)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SeedControls)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ExtraSongs)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RemoveOptimizedScores)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ModifierOverweight)));

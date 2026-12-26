@@ -178,29 +178,26 @@ namespace SmartSongSuggest.UI
         string levelCharacteristic => sldv?.beatmapKey.beatmapCharacteristic?.serializedName;
         SongID songID => SongSuggestManager.toolBox.songLibrary.GetID(levelCharacteristic, levelDifficulty, levelHash);
 
+        private bool HasControls => addToIgnoredBTN && addToLikedBTN && rankPlateTextMesh;
 
         //Something changed so lets update display components to fit for next rendering.
         internal void CheckButtons()
         {
             try
             {
-               
-                //Reset variables to not show the components until they are revalidated
-                addToIgnoredBTN.gameObject.SetActive(false);
-                addToLikedBTN.gameObject.SetActive(false);
-                rankPlateTextMesh.gameObject.SetActive(false);
+                // Returning from settings can precede both UI attachment and the next level selection.
+                mapRanked = false;
                 showSeedButton = false;
                 showBanButton = false;
                 showRankPlate = false;
+                if (!HasControls) return;
+                addToIgnoredBTN.gameObject.SetActive(false);
+                addToLikedBTN.gameObject.SetActive(false);
+                rankPlateTextMesh.gameObject.SetActive(false);
 
-                SongSuggestManager.toolBox.log?.WriteLine("Checking if a non Custom Map has been selected");
-                //Check if we are ready to update (general checks)
-                //Check song is selected
-                if (sldv == null) return;
-                if (sldv.beatmapLevel.hasPrecalculatedData) return;
-
-                //Check SongSuggest has finished loading
-                if (SongSuggestManager.toolBox == null) return;
+                if (sldv == null || SongSuggestManager.toolBox == null) return;
+                var level = sldv.beatmapLevel;
+                if (level == null || level.hasPrecalculatedData || string.IsNullOrEmpty(levelCharacteristic)) return;
 
                 SongSuggestManager.toolBox.log?.WriteLine($"Checking if map is Ranked: {levelCharacteristic} {levelDifficulty} {levelHash}");
                 mapRanked = SongSuggestManager.toolBox.songLibrary.HasAnySongCategory(songID);
@@ -230,6 +227,7 @@ namespace SmartSongSuggest.UI
             SongSuggestManager.toolBox.log?.WriteLine($"Checking if RankPlate is active: {SettingsController.cfgInstance.ShowRankPlate}, and song got a Ranking: {mapRanked}");
 
             if (!mapRanked) return;
+            if (SongSuggestManager.toolBox.activePlayerID != BS_Utils.Gameplay.GetUserInfo.GetUserID()) return;
             if (!SongSuggestManager.toolBox.TryGetRankPlateData(songID, out string songRank, out string maxRank, out string rating)) return;
             showRankPlate = SettingsController.cfgInstance.ShowRankPlate;
 
@@ -247,7 +245,7 @@ namespace SmartSongSuggest.UI
         {
             //Only show for ranked maps, others cannot be displayed
             if (!mapRanked) return;
-            showSeedButton = SettingsController.cfgInstance.ShowSeedButton && SettingsController.cfgInstance.UseSeedSongs;
+            showSeedButton = SettingsController.cfgInstance.IsLocalGraph && SettingsController.cfgInstance.ShowSeedButton && SettingsController.cfgInstance.UseSeedSongs;
 
             if (SongSuggestManager.toolBox.songLiking.IsLiked(songID))
             {
@@ -281,6 +279,7 @@ namespace SmartSongSuggest.UI
         IEnumerator SetActiveLate()
         {
             yield return new WaitForEndOfFrame();
+            if (!HasControls || sldv == null || sldv.beatmapLevel == null) yield break;
             addToIgnoredBTN.gameObject.SetActive(showBanButton);
             addToLikedBTN.gameObject.SetActive(showSeedButton);
             rankPlateTextMesh.gameObject.SetActive(showRankPlate);

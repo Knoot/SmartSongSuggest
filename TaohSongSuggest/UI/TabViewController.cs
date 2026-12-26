@@ -2,7 +2,6 @@
 using BeatSaberMarkupLanguage.Components;
 using BeatSaberMarkupLanguage.Util;
 using BeatSaberMarkupLanguage.ViewControllers;
-using BeatSaberPlaylistsLib.Types;
 using HMUI;
 using Settings;
 using SmartSongSuggest.Configuration;
@@ -70,6 +69,7 @@ namespace SmartSongSuggest.UI
 
         private int generationBusy;
         private string generationError;
+        private string generationSummary;
 
         [UIAction("RegenSuggest")]
         public void RegenSuggest() => RunGeneration(false);
@@ -80,7 +80,8 @@ namespace SmartSongSuggest.UI
         private async void RunGeneration(bool oldAndNew)
         {
             if (Interlocked.CompareExchange(ref generationBusy, 1, 0) != 0) return;
-            generationError = null;
+            generationError = generationSummary = null;
+            string owner = null;
             try
             {
                 var core = SongSuggestManager.toolBox;
@@ -88,23 +89,29 @@ namespace SmartSongSuggest.UI
                 var cfg = SettingsController.cfgInstance;
                 var suggestSettings = oldAndNew ? null : SongSuggestManager.GetSongSuggestSettingsOld(cfg);
                 var oldSettings = oldAndNew ? SongSuggestManager.GetOldAndNewSettings(cfg) : null;
+                owner = oldAndNew ? oldSettings.scoreSaberID : suggestSettings.PlayerID;
                 UpdateProgessNew();
                 await Task.Run(() =>
                 {
                     if (oldAndNew) core.GenerateOldestSongs(oldSettings);
                     else core.GenerateSongSuggestions(suggestSettings);
                 });
-                IPlaylist playlist = SongSuggestManager.UpdatePlaylists(oldAndNew ? "Old and New" : "Song Suggest");
-                if (playlist != null)
+                if (owner != BS_Utils.Gameplay.GetUserInfo.GetUserID()) return;
+                generationError = core.LastOperationError;
+                if (generationError != null) return;
+                if (!oldAndNew)
                 {
-                    var navigation = GameObject.FindObjectOfType<LevelFilteringNavigationController>();
-                    navigation?.SelectAnnotatedBeatmapLevelCollection(playlist.PlaylistLevelPack);
+                    generationSummary = core.songSuggest.ResultSummary;
+                    if (core.songSuggest.songSuggestIDs.Count == 0) return;
                 }
+                generationSummary = SongSuggestManager.UpdateGeneratedPlaylist(oldAndNew ? "Old and New" : "Song Suggest",
+                    generationSummary ?? core.status, openNow: true);
             }
             catch (Exception ex)
             {
+                if (owner != null && owner != BS_Utils.Gameplay.GetUserInfo.GetUserID()) return;
                 generationError = ex.Message;
-                Plugin.Log.Error(ex);
+                SongSuggestManager.LogGenerationFailure(ex);
             }
             finally
             {
@@ -150,7 +157,7 @@ namespace SmartSongSuggest.UI
                 else
                 {
                     statusComponent.text = SongSuggestManager.InitializationFailed ? SongSuggestManager.InitializationStatus :
-                        SongSuggestManager.toolBox.status;
+                        generationSummary ?? SongSuggestManager.toolBox.status;
                 }
 
                 if (bgProgress == null) return;

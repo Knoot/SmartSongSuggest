@@ -41,10 +41,7 @@ namespace SmartSongSuggest.UI
         {
             UIManager._parentFlow.DismissFlowCoordinator(this, () =>
             {
-                if (SongSuggestManager.lastPlaylist != null)
-                {
-                    SongSuggestManager.GoToPlaylist(SongSuggestManager.lastPlaylist);
-                }
+                SongSuggestManager.OpenPendingPlaylist();
                 LevelDetailViewController.persController.CheckButtons();
             }, ViewController.AnimationDirection.Horizontal, true);
         }
