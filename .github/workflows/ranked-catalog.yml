@@ -1,5 +1,8 @@
 name: Update ranked catalog
 on:
+  schedule:
+    - cron: '37 22 2-31 * *'
+    - cron: '37 22 1 * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -63,7 +66,8 @@ jobs:
           dotnet build SongSuggestCore.InitialDataTool -c Release
       - name: Export, replay and reject a damaged seed
         env:
-          MODE: ${{ inputs.mode || 'incremental' }}
+          MODE: ${{ github.event.schedule == '37 22 1 * *' && 'full' || inputs.mode || 'incremental' }}
+          MANUAL_CHECKS: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           $tool = 'core/SongSuggestCore.InitialDataTool/bin/Release/net8.0/SongSuggestCore.InitialDataTool.dll'
           $seed = 'TaohSongSuggest/Configuration/InitialData/RankedCatalog'
@@ -72,6 +76,7 @@ jobs:
           dotnet $tool catalog $env:MODE $seed replay --replay candidate.work/capture
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if ((Get-FileHash candidate/SongLibrary.json).Hash -ne (Get-FileHash replay/SongLibrary.json).Hash) { throw 'Replay mismatch' }
+          if ($env:MANUAL_CHECKS -ne 'true') { exit 0 }
           if ($env:MODE -eq 'full') {
             dotnet $tool catalog incremental candidate followup
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
