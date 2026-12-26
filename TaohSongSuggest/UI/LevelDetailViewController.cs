@@ -230,16 +230,13 @@ namespace SmartSongSuggest.UI
             SongSuggestManager.toolBox.log?.WriteLine($"Checking if RankPlate is active: {SettingsController.cfgInstance.ShowRankPlate}, and song got a Ranking: {mapRanked}");
 
             if (!mapRanked) return;
+            if (!SongSuggestManager.toolBox.TryGetRankPlateData(songID, out string songRank, out string maxRank, out string rating)) return;
             showRankPlate = SettingsController.cfgInstance.ShowRankPlate;
 
-            SongSuggestManager.toolBox.log?.WriteLine("Getting Songrank");
-            string songRank = $"{SongSuggestManager.toolBox.GetSongRanking(songID)}";
-            string maxRank = $"{SongSuggestManager.toolBox.GetSongRankingCount()}";
-            string AP = $"{SongSuggestManager.toolBox.GetAPString(songID)}";
 
             string rankPlateString = "";
             if (songRank != "") rankPlateString = $"{rankPlateString} {songRank}/{maxRank}";
-            if (AP != "") rankPlateString = $"{rankPlateString} {AP}";
+            if (rating != "") rankPlateString = $"{rankPlateString} {rating}";
             rankPlateString = rankPlateString.Trim();
 
             SongSuggestManager.toolBox.log?.WriteLine($"Setting Rank Plate Text: {rankPlateString}");

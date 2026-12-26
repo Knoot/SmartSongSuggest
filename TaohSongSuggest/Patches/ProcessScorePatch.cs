@@ -1,18 +1,26 @@
 ﻿using HarmonyLib;
+using IPA.Utilities.Async;
+using SmartSongSuggest.Managers;
 using SmartSongSuggest.UI;
 using SongLibraryNS;
+using SongSuggestNS;
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace SmartSongSuggest.Patches
 {
     [HarmonyPatch(typeof(LevelCompletionResultsHelper), nameof(LevelCompletionResultsHelper.ProcessScore))]
     static class ProcessScorePatch
     {
+        // Only the game thread queues results. Record them in completion order on the worker.
+        private static Task pendingScoreWrite = Task.CompletedTask;
+
         static void Postfix(in BeatmapKey beatmapKey, PlayerData playerData, PlayerLevelStatsData playerLevelStats, LevelCompletionResults levelCompletionResults, IReadonlyBeatmapData transformedBeatmapData, PlatformLeaderboardsModel platformLeaderboardsModel)
         {
-            if (Managers.SongSuggestManager.toolBox == null || !beatmapKey.levelId.StartsWith("custom_level_")) return;
-            Managers.SongSuggestManager.toolBox.log?.WriteLine($"Processing Result Screen");
-            //if (!SettingsController.cfgInstance.RecordLocalScores) return;
+            var core = SongSuggestManager.toolBox;
+            if (core == null || !beatmapKey.levelId.StartsWith("custom_level_")) return;
+            core.log?.WriteLine("Processing Result Screen");
             
             //We respect score submissions being turned off
             if (BS_Utils.Gameplay.ScoreSubmission.Disabled) return;
@@ -63,14 +71,39 @@ namespace SmartSongSuggest.Patches
             if (m.smallCubes) modifiers.Add("SC");
             if (m.energyType != defaults.energyType) modifiers.Add(m.energyType.ToString() == "Battery" ? "BE" : "ENERGY_TYPE");
             string modifierText = string.Join(",", modifiers);
-            //Store Session Score
-            Managers.SongSuggestManager.toolBox.AddSessionScore(songID, acc, modifierText);
+            string playerID = BS_Utils.Gameplay.GetUserInfo.GetUserID();
+            bool recordLocal = SettingsController.cfgInstance.RecordLocalScores;
 
-            //Verify that recording is active)
-            if (SettingsController.cfgInstance.RecordLocalScores) Managers.SongSuggestManager.toolBox.AddLocalScore(songID, acc, modifierText);
-            
-            //Update the RankPlate as data changed.
-            LevelDetailViewController.persController.RankPlateChanged();
+            var write = pendingScoreWrite.ContinueWith(
+                _ => core.TryRecordPlayedScore(playerID, songID, acc, modifierText, recordLocal),
+                TaskScheduler.Default);
+            pendingScoreWrite = write;
+            _ = UpdateRankPlateAfterRecording(write, core, playerID);
+        }
+
+        private static async Task UpdateRankPlateAfterRecording(Task<bool> write, SongSuggest core, string playerID)
+        {
+            try
+            {
+                if (!await write.ConfigureAwait(false))
+                {
+                    Plugin.Log.Warn("Skipped played score because the platform user ID is unavailable.");
+                    return;
+                }
+
+                await UnityMainThreadTaskScheduler.Factory.StartNew(() =>
+                {
+                    if (ReferenceEquals(core, SongSuggestManager.toolBox) &&
+                        playerID == BS_Utils.Gameplay.GetUserInfo.GetUserID() &&
+                        playerID == core.activePlayerID)
+                        LevelDetailViewController.persController.RankPlateChanged();
+                });
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.Error("Could not process the played score.");
+                Plugin.Log.Error(ex);
+            }
         }
     }
 }
