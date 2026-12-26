@@ -1,0 +1,81 @@
+name: Verify ranked catalog
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [full, incremental]
+        required: true
+        default: full
+      core_commit:
+        description: Optional full Core commit SHA (defaults to the current master)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          sparse-checkout: TaohSongSuggest/Configuration/InitialData/RankedCatalog
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Knoot/SongSuggestCore
+          ref: ${{ inputs.core_commit || 'refs/heads/master' }}
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Test Core and build exporter
+        working-directory: core
+        env:
+          CORE_COMMIT: ${{ inputs.core_commit }}
+        run: |
+          $sha = git rev-parse HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($env:CORE_COMMIT -and $sha -ne $env:CORE_COMMIT) { throw 'Enter the full Core commit SHA or leave it empty for master' }
+          $sha | Set-Content "$env:GITHUB_WORKSPACE/core-commit.txt"
+          "SongSuggestCore commit: $sha" >> $env:GITHUB_STEP_SUMMARY
+          dotnet run --project SongSuggestCore.Tests -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build SongSuggestCore.InitialDataTool -c Release
+      - name: Export, replay and reject a damaged seed
+        env:
+          MODE: ${{ inputs.mode || 'incremental' }}
+        run: |
+          $tool = 'core/SongSuggestCore.InitialDataTool/bin/Release/net8.0/SongSuggestCore.InitialDataTool.dll'
+          $seed = 'TaohSongSuggest/Configuration/InitialData/RankedCatalog'
+          dotnet $tool catalog $env:MODE $seed candidate
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet $tool catalog $env:MODE $seed replay --replay candidate.work/capture
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash candidate/SongLibrary.json).Hash -ne (Get-FileHash replay/SongLibrary.json).Hash) { throw 'Replay mismatch' }
+          if ($env:MODE -eq 'full') {
+            dotnet $tool catalog incremental candidate followup
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          Copy-Item $seed broken -Recurse
+          [IO.File]::WriteAllBytes("$PWD/broken/SongLibrary.json", [byte[]]@(0))
+          dotnet $tool catalog incremental broken rejected
+          if (!$LASTEXITCODE -or (Test-Path rejected)) { throw 'Accepted damaged input' }
+          exit 0
+      - name: Retain candidate and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranked-catalog-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            core-commit.txt
+            candidate/
+            candidate.work/failure.json
+            followup/report.json
+            followup.work/failure.json
+          if-no-files-found: warn
